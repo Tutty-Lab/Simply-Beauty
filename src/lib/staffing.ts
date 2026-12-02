@@ -112,7 +112,7 @@ export function staffingWindows(
  * Shin mở hai khung: trưa 11:30–15:00 và tối 17:00–22:00. Cuối tuần và ngày lễ
  * khách ăn trưa đông hơn, nên đỉnh trưa cao hơn (cột phải).
  */
-export type DemandBand = { startMinutes: number; endMinutes: number; level: number; label: string };
+export type DemandBand = { startMinutes: number; endMinutes: number; level: number; label: string; weekdays?: readonly WeekdayKey[] };
 
 const band = (from: string, to: string, level: number, label: string): DemandBand => {
   const toMinutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
@@ -166,7 +166,7 @@ export function workloadAt(
   weights: Record<WeekdayKey, number> = DAY_WEIGHTS,
   profile?: readonly DemandBand[],
 ): number {
-  return (profile ?? demandProfileOf(weekday, weights)).find((b) => minute >= b.startMinutes && minute < b.endMinutes)?.level ?? 1;
+  return (profile ?? demandProfileOf(weekday, weights)).find((b) => (!b.weekdays || b.weekdays.includes(weekday)) && minute >= b.startMinutes && minute < b.endMinutes)?.level ?? 1;
 }
 
 /**

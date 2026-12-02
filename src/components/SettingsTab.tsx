@@ -200,7 +200,7 @@ export function SettingsTab({ store }: { store: UseScheduleReturn }) {
     [schedule.dateOverrides],
   );
 
-  // Feiertage (Bayern) im gewählten Monat.
+  // Feiertage (Baden-Württemberg) im gewählten Monat.
   const holidaysThisMonth = useMemo(() => {
     const names = publicHolidayNames(schedule.year);
     const monthDates = new Set(datesOfMonth(schedule.year, schedule.month));
