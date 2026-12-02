@@ -98,8 +98,8 @@ export function draftFrom(emp?: Employee, partners: PartnerChoice = {}): Draft {
     name: emp?.name ?? "",
     employmentType: emp?.employmentType ?? "VOLLZEIT",
     station: emp?.station ?? "SERVICE",
-    unit: emp?.weeklyHours != null ? "week" : "month",
-    hours: emp ? hoursText(emp.weeklyHours ?? Math.round((emp.targetMinutes / 60) * 100) / 100) : "169",
+    unit: emp ? (emp.weeklyHours != null ? "week" : "month") : "week",
+    hours: emp ? hoursText(emp.weeklyHours ?? Math.round((emp.targetMinutes / 60) * 100) / 100) : "",
     salaryMode: !emp || emp.monthlySalary != null ? "pay" : "hours",
     monthlySalary: emp?.monthlySalary != null ? hoursText(emp.monthlySalary) : "",
     hourlyRate: emp?.hourlyRate != null ? hoursText(emp.hourlyRate) : "",
@@ -592,7 +592,7 @@ function EmployeeSheet({
   const info = splitInfo(monatMin / 60, d.employmentType);
   const rate = parseHours(d.hourlyRate);
   const amount = parseHours(d.monthlySalary);
-  const salaryBad = d.salaryMode === "pay" && (d.monthlySalary.trim() === "" || !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(amount) || amount < 0 || !Number.isSafeInteger(Math.round(amount / rate * 60)));
+  const salaryBad = d.salaryMode === "pay" && (d.monthlySalary.trim() === "" || d.hourlyRate.trim() === "" || !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(amount) || amount < 0 || !Number.isSafeInteger(Math.round(amount / rate * 60)));
   const shiftMinH = parseHours(d.shiftMin);
   const shiftMaxH = parseHours(d.shiftMax);
   const shiftRangeOff =
@@ -662,8 +662,8 @@ function EmployeeSheet({
               <FieldLabel>Cách nhập định mức</FieldLabel>
               <Segmented<Draft["salaryMode"]>
                 value={d.salaryMode}
-                onChange={v => set("salaryMode", v)}
-                options={[{ value: "pay", label: "Lương" }, { value: "hours", label: "Giờ" }]}
+                onChange={v => setD(prev => ({ ...prev, salaryMode: v, ...(v === "hours" ? { unit: "week" as const, hours: prev.unit === "week" ? prev.hours : "" } : {}) }))}
+                options={[{ value: "pay", label: "Lương tháng" }, { value: "hours", label: d.salaryMode === "hours" && d.unit === "month" ? "Giờ tháng (cũ)" : "Giờ tuần" }]}
               />
             </div>
             {d.salaryMode === "pay" ? <>
@@ -672,7 +672,7 @@ function EmployeeSheet({
                 <HoursInput value={d.monthlySalary} onChange={v => set("monthlySalary", v)} placeholder="VD 2500" unit="€" />
               </label>
               <label className="block">
-                <FieldLabel>Lương theo giờ (€/h)</FieldLabel>
+                <FieldLabel>Lương theo giờ riêng (€/h)</FieldLabel>
                 <HoursInput value={d.hourlyRate} onChange={v => set("hourlyRate", v)} placeholder="Nhập lương giờ của nhân viên" unit="€/h" />
               </label>
               <p className="text-sm text-slate-600" aria-live="polite">

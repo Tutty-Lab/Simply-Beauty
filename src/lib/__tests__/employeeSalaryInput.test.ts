@@ -36,3 +36,13 @@ it('does not invent an hourly rate and preserves each employee rate on reopen',(
   expect(draftFrom(saved).hourlyRate).toBe(rate);
  }
 });
+
+it('saves 20h and 39h weekly contracts without turning them into monthly hours',()=>{
+ for(const hours of ['20','39']){
+  const saved={...draftToEmployee({...draftFrom(),salaryMode:'hours',unit:'week',hours}),id:hours};
+  expect(saved.weeklyHours).toBe(Number(hours));
+  expect(saved.monthlySalary).toBeUndefined();
+  expect(draftFrom(saved).unit).toBe('week');
+  expect(draftFrom(saved).hours).toBe(hours);
+ }
+});
