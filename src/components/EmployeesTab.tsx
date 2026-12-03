@@ -22,7 +22,6 @@ const inputClass =
  * Später einfach auf true setzen.
  */
 const ADVANCED_EDITABLE = true;
-const STATION_VI: Record<Station, string> = { SERVICE: "Bồi", KITCHEN: "Bếp" };
 
 const FIXED_START_DEFAULT = "06:30";
 const FIXED_END_DEFAULT = "14:30";
@@ -358,13 +357,6 @@ function EmployeeSummaryRow({
         <span className="shrink-0 rounded bg-slate-100 text-slate-600 text-[11px] px-1.5 py-0.5">
           {employmentShortVi(emp.employmentType)}
         </span>
-        <span
-          className={`shrink-0 rounded text-[11px] px-1.5 py-0.5 ${
-            emp.station === "KITCHEN" ? "bg-orange-50 text-orange-800" : "bg-sky-50 text-sky-800"
-          }`}
-        >
-          {STATION_VI[emp.station ?? "SERVICE"]}
-        </span>
       </div>
       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
         <span>
@@ -379,9 +371,6 @@ function EmployeeSummaryRow({
         {emp.referenceDays != null && <span>09/2026: {emp.referenceDays} ngày tham khảo</span>}
         {sharedWith.length > 0 ? (
           <span className="rounded bg-sky-50 text-sky-800 px-1.5 py-0.5">cũng làm ở {sharedWith.join(", ")}</span>
-        ) : null}
-        {emp.requiredOnHolidays ? (
-          <span className="rounded bg-amber-50 text-amber-800 px-1.5 py-0.5">trực ngày lễ</span>
         ) : null}
         {emp.fixedShift ? (
           <span className="rounded bg-indigo-50 text-indigo-700 px-1.5 py-0.5">
@@ -402,12 +391,6 @@ function EmployeeSummaryRow({
             ca {minutesToShortHours(ownRange.min)}–{minutesToShortHours(ownRange.max)}
             {emp.spreadEvenly ? " · rải đều" : ""}
           </span>
-        ) : null}
-        {emp.noSurcharge ? (
-          <span className="rounded bg-slate-100 text-slate-600 px-1.5 py-0.5">không Zuschlag</span>
-        ) : null}
-        {emp.longShifts ? (
-          <span className="rounded bg-slate-100 text-slate-600 px-1.5 py-0.5">ca dài tới 9h</span>
         ) : null}
         {preferredWindowsOf(emp).map((w, i) => (
           <span key={i} className="rounded bg-teal-50 text-teal-800 px-1.5 py-0.5">
@@ -648,17 +631,6 @@ function EmployeeSheet({
               />
             </div>
             <div>
-              <FieldLabel>Bộ phận</FieldLabel>
-              <Segmented<Station>
-                value={d.station}
-                onChange={(v) => set("station", v)}
-                options={[
-                  { value: "SERVICE", label: "Bồi" },
-                  { value: "KITCHEN", label: "Bếp" },
-                ]}
-              />
-            </div>
-            <div>
               <FieldLabel>Cách nhập định mức</FieldLabel>
               <Segmented<Draft["salaryMode"]>
                 value={d.salaryMode}
@@ -689,7 +661,7 @@ function EmployeeSheet({
             {!info.ok && <p className="mt-1 text-xs text-rose-600">{info.text}</p>}
           </SheetSection>
 
-          {/* Nâng cao: alles außer Tên, Hình thức, Bộ phận, Giờ. In der Demo gesperrt. */}
+          {/* Nâng cao: alles außer Tên, Hình thức, Giờ. In der Demo gesperrt. */}
           <section className="rounded-lg border border-slate-200">
             <button
               type="button"
@@ -777,12 +749,6 @@ function EmployeeSheet({
                       checked={d.spreadEvenly}
                       onChange={(v) => set("spreadEvenly", v)}
                     />
-                    <CheckRow
-                      label="Ca dài tới 9h khi thiếu giờ (ký thừa giờ)"
-                      note="Chỉ khi hết ngày mà vẫn thiếu: nối ca trưa + tối thành 1 ca, đến sớm nhất 11:00, nghỉ 60 phút trong giờ đóng cửa trưa (vd 11:00–21:00 = 9h). Quản lý luôn được phép."
-                      checked={d.longShifts}
-                      onChange={(v) => set("longShifts", v)}
-                    />
                     <div className="space-y-2">
                       <FieldLabel hint="app ưu tiên xếp ngày và giờ vào đây">Khung giờ ưu tiên</FieldLabel>
                       {d.windows.map((w, i) => {
@@ -839,18 +805,6 @@ function EmployeeSheet({
                   </SheetSection>
 
                   <SheetSection title="Luật cứng">
-                    <CheckRow
-                      label="Không Zuschlag"
-                      note="Không xếp Chủ nhật, ngày lễ; ca kết thúc muộn nhất 20:00."
-                      checked={d.noSurcharge}
-                      onChange={(v) => set("noSurcharge", v)}
-                    />
-                    <CheckRow
-                      label="Trực ngày lễ"
-                      note="Ngày lễ nào quán mở thì người này luôn có ca."
-                      checked={d.holidayDuty}
-                      onChange={(v) => set("holidayDuty", v)}
-                    />
                     <div className="rounded-lg border border-slate-200">
                       <label className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5">
                         <span className="text-sm text-slate-700">
